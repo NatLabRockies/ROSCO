@@ -658,17 +658,11 @@ class Controller():
         v_rel = []
         phi_vec = []
         for i, _ in enumerate(self.v):
-            turbine.cc_rotor.induction_inflow=True
             # Axial and tangential inductions
-            try: 
-                a, ap, _, _, _ = turbine.cc_rotor.distributedAeroLoads(
-                                                self.v[i], self.omega_op[i], self.pitch_op[i], 0.0)
-            except ValueError:
-                loads, _ = turbine.cc_rotor.distributedAeroLoads(
-                                                self.v[i], self.omega_op[i], self.pitch_op[i], 0.0)
-                a = loads['a']      # Axial induction factor
-                ap = loads['ap']    # Tangential induction factor
-                 
+            loads, _ = turbine.cc_rotor.distributedAeroLoads(self.v[i], self.omega_op[i], self.pitch_op[i], 0.0)
+            a = loads['a']      # Axial induction factor
+            ap = loads['ap']    # Tangential induction factor
+
             # Relative windspeed along blade span
             v_rel.append([np.sqrt(self.v[i]**2*(1-a)**2 + self.omega_op[i]**2*turbine.span**2*(1-ap)**2)])
             # Inflow wind direction

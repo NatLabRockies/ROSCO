@@ -65,7 +65,7 @@ properties:
             max_torque_rate:
                 type: number
                 description: Maximum torque rate [Nm/s], {~1/4 VS_RtTq/s}
-                unit: Nm/s
+                unit: N*m/s
                 minimum: 0
             rated_power:
                 type: number
@@ -739,11 +739,11 @@ properties:
                     F_SSCornerFreq:
                         type: number
                         description: Corner frequency (-3dB point) in the first order low pass filter for the setpoint smoother, 
-                        units: rad/s.
+                        units: rad/s
                     F_WECornerFreq:
                         type: number
                         description: Corner frequency (-3dB point) in the first order low pass filter for the wind speed estimate 
-                        units: rad/s.
+                        units: rad/s
                     F_FlCornerFreq:
                         type: array
                         items:
@@ -805,15 +805,15 @@ properties:
                     PC_MaxRat:
                         type: number
                         description: Maximum pitch rate (in absolute value) in pitch controller
-                        units: rad/s.
+                        units: rad/s
                     PC_MinRat:
                         type: number
                         description: Minimum pitch rate (in absolute value) in pitch controller
-                        units: rad/s.
+                        units: rad/s
                     PC_RefSpd:
                         type: number
                         description: Desired (reference) HSS speed for pitch controller
-                        units: rad/s.
+                        units: rad/s
                     PC_FinePit:
                         type: number
                         description: Record 5- Below-rated pitch angle set-point
@@ -856,19 +856,19 @@ properties:
                     VS_ArSatTq:
                         type: number
                         description: Above rated generator torque PI control saturation
-                        units: Nm
+                        units: N*m
                     VS_MaxRat:
                         type: number
                         description: Maximum torque rate (in absolute value) in torque controller
-                        units: Nm/s
+                        units: N*m/s
                     VS_MaxTq:
                         type: number
                         description: Maximum generator torque in Region 3 (HSS side)
-                        units: Nm
+                        units: N*m
                     VS_MinTq:
                         type: number
                         description: Minimum generator torque (HSS side)
-                        units: Nm
+                        units: N*m
                     VS_MinOMSpd:
                         type: number
                         description: Minimum generator speed 
@@ -876,7 +876,7 @@ properties:
                     VS_Rgn2K:
                         type: number
                         description: Generator torque constant in Region 2 (HSS side). Only used in VS_ControlMode = 1,3,4
-                        units: Nm/(rad/s)^2
+                        units: N*m/(rad/s)^2
                     VS_RtPwr:
                         type: number
                         description: Wind turbine rated power 
@@ -884,7 +884,7 @@ properties:
                     VS_RtTq:
                         type: number
                         description: Rated torque
-                        units: Nm
+                        units: N*m
                     VS_RefSpd:
                         type: number
                         description: Rated generator speed 
@@ -1044,7 +1044,7 @@ properties:
                     Y_IPC_omegaLP:
                         type: number
                         description: Low-pass filter corner frequency for the Yaw-by-IPC controller to filtering the yaw alignment error
-                        units: rad/s.
+                        units: rad/s
                     Y_IPC_zetaLP:
                         type: number
                         description: Low-pass filter damping factor for the Yaw-by-IPC controller to filtering the yaw alignment error.
@@ -1205,7 +1205,7 @@ properties:
                         items:
                             type: number
                         description: Maximum torque rate for shutdown [Nm/s]
-                        units: Nm/s
+                        units: N*m/s
                     SD_MaxPitchRate:
                         type: array
                         items:
