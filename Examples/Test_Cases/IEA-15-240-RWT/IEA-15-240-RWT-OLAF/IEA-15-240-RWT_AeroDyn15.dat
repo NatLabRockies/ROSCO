@@ -129,17 +129,17 @@ False                  TFinAero    - Calculate tail fin aerodynamics model (flag
 11                     NumTwrNds   - Number of tower nodes used in the analysis  (-) [used only when TwrPotent/=0, TwrShadow/=0, TwrAero=True, or MHK=1 or 2]
 TwrElev        TwrDiam        TwrCd         TwrTI      TwrCb          TwrCp          TwrCa !TwrTI used only with TwrShadow=2, TwrCb/TwrCp/TwrCa used only with MHK=1 or 2
 (m)              (m)           (-)           (-)        (-)            (-)            (-)
-15.           10.            0.5           0.1        0.0  0.0000000E+00  0.0000000E+00
-28.           10.            0.5           0.1        0.0  0.0000000E+00  0.0000000E+00
-41.            9.926         0.5           0.1        0.0  0.0000000E+00  0.0000000E+00
-54.            9.443         0.5           0.1        0.0  0.0000000E+00  0.0000000E+00
-67.            8.833         0.5           0.1        0.0  0.0000000E+00  0.0000000E+00
-80.            8.151         0.5           0.1        0.0  0.0000000E+00  0.0000000E+00
-93.            7.39          0.5           0.1        0.0  0.0000000E+00  0.0000000E+00
-106.            6.909         0.5           0.1        0.0  0.0000000E+00  0.0000000E+00
-119.            6.748         0.5           0.1        0.0  0.0000000E+00  0.0000000E+00
-132.            6.572         0.5           0.1        0.0  0.0000000E+00  0.0000000E+00
-144.386         6.5           0.5           0.1        0.0  0.0000000E+00  0.0000000E+00
+  15.           10.            0.5           0.1        0.0  0.0  0.0
+  28.           10.            0.5           0.1        0.0  0.0  0.0
+  41.            9.926         0.5           0.1        0.0  0.0  0.0
+  54.            9.443         0.5           0.1        0.0  0.0  0.0
+  67.            8.833         0.5           0.1        0.0  0.0  0.0
+  80.            8.151         0.5           0.1        0.0  0.0  0.0
+  93.            7.39          0.5           0.1        0.0  0.0  0.0
+ 106.            6.909         0.5           0.1        0.0  0.0  0.0
+ 119.            6.748         0.5           0.1        0.0  0.0  0.0
+ 132.            6.572         0.5           0.1        0.0  0.0  0.0
+ 144.386         6.5           0.5           0.1        0.0  0.0  0.0
 ======  Outputs  ====================================================================================
 False                  SumPrint    - Generate a summary file listing input options and interpolated properties to "<rootname>.AD.sum"?  (flag)
 9                      NBlOuts     - Number of blade node outputs [0 - 9] (-)
