@@ -33,14 +33,27 @@ jobs:
               with:
                   compiler: clang
           
-            # The compilers, CMake and Ninja are part of the image of GitHub
-            - name: Check compilers on Windows
+            # The path makes the build use these tools and not those of the image of GitHub, which has no ZeroMQ
+            - name: Install UCRT64 tools on Windows
               if: contains( matrix.os, 'windows')
-              shell: bash
+              id: msys2
+              uses: msys2/setup-msys2@v2
+              with:
+                  msystem: UCRT64
+                  install: |
+                      mingw-w64-ucrt-x86_64-gcc
+                      mingw-w64-ucrt-x86_64-gcc-fortran
+                      mingw-w64-ucrt-x86_64-zeromq
+                      mingw-w64-ucrt-x86_64-pkgconf
+
+            - name: Use UCRT64 tools on Windows
+              if: contains( matrix.os, 'windows')
+              shell: pwsh
               run: |
-                  gcc --version
-                  gfortran --version
-                  cmake --version
+                  $bin = "${{ steps.msys2.outputs.msys2-location }}\ucrt64\bin"
+                  Add-Content $env:GITHUB_PATH $bin
+                  Add-Content $env:GITHUB_ENV "CC=$bin\gcc.exe".Replace("\", "/")
+                  Add-Content $env:GITHUB_ENV "FC=$bin\gfortran.exe".Replace("\", "/")
 
             - name: Install zeromq ubuntu
               if: contains( matrix.os, 'ubuntu')
@@ -88,11 +101,15 @@ jobs:
                   '${{ steps.cp.outputs.python-path }}' rosco/controller/rosco_registry/write_registry.py 
 
             - name: Test run
-            # skipping pip test on windows for now until wisdem pypi is ready
-              if: false == contains( matrix.os, 'windows')    
               run: |
                   cd Examples
                   '${{ steps.cp.outputs.python-path }}' 01_turbine_model.py
+
+            - name: Test ZeroMQ on Windows
+              if: contains( matrix.os, 'windows')
+              run: |
+                  cd Examples
+                  '${{ steps.cp.outputs.python-path }}' 17a_zeromq_simple.py
 
 
     build_and_test_conda:

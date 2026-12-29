@@ -82,6 +82,16 @@ if(PC_ZeroMQ_FOUND)
 			NAMES zmq
 			PATHS ${PC_ZeroMQ_LIBRARY_DIRS}
 			)
+	# With MinGW, link ZeroMQ into the library, which then needs no other DLL
+	if (WIN32 AND CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
+		find_library(ZeroMQ_STATIC_LIBRARY NAMES libzmq.a PATHS ${PC_ZeroMQ_LIBRARY_DIRS})
+		find_library(Sodium_STATIC_LIBRARY NAMES libsodium.a PATHS ${PC_ZeroMQ_LIBRARY_DIRS})
+		if (ZeroMQ_STATIC_LIBRARY AND Sodium_STATIC_LIBRARY)
+			add_definitions(-DZMQ_STATIC)
+			set(ZeroMQ_LIBRARY ${ZeroMQ_STATIC_LIBRARY})
+			set(ZeroMQ_DEPENDENCIES ${Sodium_STATIC_LIBRARY} stdc++ winpthread ws2_32 iphlpapi)
+		endif()
+	endif()
 	include_directories(${ZeroMQ_INCLUDE_DIR})
 
 	set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -L${PC_ZeroMQ_LIBRARY_DIRS} -lzmq")
@@ -100,7 +110,7 @@ add_library(discon SHARED ${SOURCES})
 
 if(PC_ZeroMQ_FOUND)
 	target_include_directories(discon PUBLIC ${ZeroMQ_INCLUDE_DIR})
-	target_link_libraries(discon PUBLIC ${ZeroMQ_LIBRARY})
+	target_link_libraries(discon PUBLIC ${ZeroMQ_LIBRARY} ${ZeroMQ_DEPENDENCIES})
 endif()
 
 
