@@ -105,7 +105,7 @@ jobs:
         strategy:
             fail-fast: false #true
             matrix:
-                os: ["ubuntu-latest", "macOS-14", "macOS-latest", "windows-latest"] #mac-13 intel, mac-14 arm
+                os: ["ubuntu-latest", "macOS-latest", "windows-latest"]
                 python-version: ["3.11", "3.12"]
 
         steps:

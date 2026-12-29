@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-14, macos-15]
+        os: [ubuntu-latest, windows-latest, macos-15]
 
     steps:
       - name: Set up QEMU
@@ -62,14 +62,6 @@ jobs:
         env:
           CC: ${{ steps.install_cc.outputs.cc }}
           CXX: ${{ steps.install_cc.outputs.cxx }}
-
-      - name: Build wheels mac-14
-        if: contains( matrix.os, 'macos-14')
-        uses: pypa/cibuildwheel@v2.23.3
-        env:
-          CC: clang
-          CXX: clang++
-          CIBW_ENVIRONMENT_MACOS: MACOSX_DEPLOYMENT_TARGET="14.0"
 
       - name: Build wheels mac-15
         if: contains( matrix.os, 'macos-15')
