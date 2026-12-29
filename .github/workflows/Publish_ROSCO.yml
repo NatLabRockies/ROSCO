@@ -96,15 +96,9 @@ jobs:
         if: contains( matrix.os, 'windows')
         uses: pypa/cibuildwheel@v2.23.3
 
-      # CMake skips ZeroMQ without an error if it does not find it
       - name: Check for ZeroMQ in the Windows wheels
         if: contains( matrix.os, 'windows')
-        shell: bash
-        run: |
-          for w in wheelhouse/*.whl; do
-            unzip -p "$w" rosco/lib/libdiscon.dll > discon.dll
-            grep -q -a "Operation cannot be accomplished in current state" discon.dll || { echo "::error::No ZeroMQ in $w"; exit 1; }
-          done
+        run: python .github/tools/check_wheel_zeromq.py
 
       - uses: actions/upload-artifact@v4
         with:
