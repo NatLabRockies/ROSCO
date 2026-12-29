@@ -101,7 +101,7 @@ def base_op_case():
 
     case_inputs[('ServoDyn', 'VSContrl')] = {'vals': [5], 'group': 0}
     case_inputs[('ServoDyn', 'PCMode')] = {'vals': [5], 'group': 0}
-    case_inputs[('ServoDyn', 'HSSBrMode')] = {'vals': [5], 'group': 0}
+    case_inputs[('ServoDyn', 'HSSBrMode')] = {'vals': [0], 'group': 0}    # OpenFAST 5 needs 0 with tight coupling, and ROSCO never applies the brake
     case_inputs[('ServoDyn', 'YCMode')] = {'vals': [5], 'group': 0}    
 
     # AeroDyn
