@@ -127,6 +127,12 @@ on linux or:
 
 on Windows.
 
+.. note::
+
+    Wheels are also available from PyPI (:code:`pip install rosco`).
+    After v2.10.6, the macOS wheels require macOS 15 or newer on Apple Silicon; on older versions of macOS, use the conda-forge package instead.
+    The Windows wheels are built without ZeroMQ support.
+
 
 .. _cmake_compile:
 

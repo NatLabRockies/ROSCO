@@ -47,6 +47,15 @@ An automated testing procedure occurs through GitHub Actions; you can see the pr
 If any example fails, this information is passed on to GitHub and a red X will be shown next to the commit.
 Otherwise, if all tests pass, a green check mark appears to signify the code changes are valid.
 
+The tests run at these times:
+
+- **Pull requests:** Linux, Windows, and macOS with Python 3.12. Pushing again to the same pull request cancels its older run.
+- **Pushes to** ``main`` **and** ``develop``: Linux and Windows with Python 3.11 and 3.12, and macOS with Python 3.12.
+- **Other branches:** pushes do not start a run. Open a (draft) pull request, or start one by hand from the :code:`Actions` tab (:code:`CI_rosco-compile`, then :code:`Run workflow`).
+
+The PyPI wheels are also built for each pull request, on Linux and Windows. The macOS wheels are only built for pull requests into ``main``, for releases, and for runs started by hand.
+Wheels are uploaded to PyPI when a GitHub release is published.
+
 The examples that are covered are shown in :code:`ROSCO/rosco/test/test_examples.py`.
 If you add an example to ROSCO, make sure to add a call to it in the :code:`run_examples.py` script as well.
 
