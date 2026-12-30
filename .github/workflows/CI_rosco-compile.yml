@@ -1,7 +1,19 @@
 name: CI_rosco-compile
 
-# We run CI on push commits on all branches
-on: [push, pull_request]
+# One run per change: pushes to main and develop, and pull requests. A push to a
+# PR branch used to start both a push run and a pull_request run. Other branches:
+# run by hand (Actions tab -> CI_rosco-compile -> Run workflow).
+on:
+    push:
+        branches: [main, develop]
+    pull_request:
+    workflow_dispatch:
+
+# A new push to a PR cancels that PR's older run. Runs on main and develop are
+# grouped by commit, so they are never cancelled.
+concurrency:
+    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 
 # A workflow run is made up of one or more jobs that can run sequentially or in parallel
@@ -16,8 +28,13 @@ jobs:
         strategy:
             fail-fast: false #true
             matrix:
-                os: ["ubuntu-latest", "macOS-latest", "windows-latest"] #mac-13 intel, mac-14 arm
-                python-version: ["3.11", "3.12"]
+                # PRs test one Python version and leave macOS to the conda job.
+                # macOS only ever runs one Python version, since those runners are scarce.
+                os: ${{ github.event_name == 'pull_request' && fromJSON('["ubuntu-latest", "windows-latest"]') || fromJSON('["ubuntu-latest", "macOS-latest", "windows-latest"]') }}
+                python-version: ${{ github.event_name == 'pull_request' && fromJSON('["3.12"]') || fromJSON('["3.11", "3.12"]') }}
+                exclude:
+                    - os: "macOS-latest"
+                      python-version: "3.11"
 
         steps:
             - name: Setup GNU Fortran
@@ -33,18 +50,28 @@ jobs:
               with:
                   compiler: clang
           
-            - name: Install mingw-w64 on Windows
+            # The path makes the build use these tools and not those of the image of GitHub, which has no ZeroMQ
+            - name: Install UCRT64 tools on Windows
               if: contains( matrix.os, 'windows')
+              id: msys2
               uses: msys2/setup-msys2@v2
               with:
-                  path-type: inherit
+                  msystem: UCRT64
                   install: |
-                      mingw-w64-x86_64-gcc
-                      mingw-w64-x86_64-gcc-fortran
-                      mingw-w64-x86_64-zeromq
-                      mingw-w64-x86_64-cmake
-                      mingw-w64-x86_64-pkg-config
-              
+                      mingw-w64-ucrt-x86_64-gcc
+                      mingw-w64-ucrt-x86_64-gcc-fortran
+                      mingw-w64-ucrt-x86_64-zeromq
+                      mingw-w64-ucrt-x86_64-pkgconf
+
+            - name: Use UCRT64 tools on Windows
+              if: contains( matrix.os, 'windows')
+              shell: pwsh
+              run: |
+                  $bin = "${{ steps.msys2.outputs.msys2-location }}\ucrt64\bin"
+                  Add-Content $env:GITHUB_PATH $bin
+                  Add-Content $env:GITHUB_ENV "CC=$bin\gcc.exe".Replace("\", "/")
+                  Add-Content $env:GITHUB_ENV "FC=$bin\gfortran.exe".Replace("\", "/")
+
             - name: Install zeromq ubuntu
               if: contains( matrix.os, 'ubuntu')
               run: |
@@ -91,11 +118,15 @@ jobs:
                   '${{ steps.cp.outputs.python-path }}' rosco/controller/rosco_registry/write_registry.py 
 
             - name: Test run
-            # skipping pip test on windows for now until wisdem pypi is ready
-              if: false == contains( matrix.os, 'windows')    
               run: |
                   cd Examples
                   '${{ steps.cp.outputs.python-path }}' 01_turbine_model.py
+
+            - name: Test ZeroMQ on Windows
+              if: contains( matrix.os, 'windows')
+              run: |
+                  cd Examples
+                  '${{ steps.cp.outputs.python-path }}' 17a_zeromq_simple.py
 
 
     build_and_test_conda:
@@ -108,8 +139,12 @@ jobs:
         strategy:
             fail-fast: false #true
             matrix:
-                os: ["ubuntu-latest", "macOS-14", "macOS-latest", "windows-latest"] #mac-13 intel, mac-14 arm
-                python-version: ["3.11", "3.12"]
+                # PRs test one Python version; macOS only ever runs one.
+                os: ["ubuntu-latest", "macOS-latest", "windows-latest"]
+                python-version: ${{ github.event_name == 'pull_request' && fromJSON('["3.12"]') || fromJSON('["3.11", "3.12"]') }}
+                exclude:
+                    - os: "macOS-latest"
+                      python-version: "3.11"
 
         steps:
             - name: checkout repository

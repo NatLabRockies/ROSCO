@@ -76,11 +76,6 @@ True                   RotStates   - Orient states in the rotating frame during 
 5                      order_elem  - Order of interpolation (basis) function (-)
 ---------------------- MATERIAL PARAMETER --------------------------------------
 "BAR_10_BeamDyn_Blade.dat" BldFile     - Name of file containing properties for blade (quoted string)
----------------------- PITCH ACTUATOR PARAMETERS -------------------------------
-False                  UsePitchAct - Whether a pitch actuator should be used (flag)
-200.0                  PitchJ      - Pitch actuator inertia (kg-m^2) [used only when UsePitchAct is true]
-20000000.0             PitchK      - Pitch actuator stiffness (kg-m^2/s^2) [used only when UsePitchAct is true]
-500000.0               PitchC      - Pitch actuator damping (kg-m^2/s) [used only when UsePitchAct is true]
 ---------------------- OUTPUTS -------------------------------------------------
 True                   SumPrint    - Print summary data to "<RootName>.sum" (flag)
 "ES10.3E2"             OutFmt      - Format used for text tabular output, excluding the time channel.

@@ -409,11 +409,13 @@ CONTAINS
                 LocalVar%RootMOOPF(K) = HPFilter(LocalVar%rootMOOPF(K),LocalVar%DT, 0.1_DbKi, LocalVar%FP, LocalVar%iStatus, LocalVar%restart,objInst%instHPF)
                 
                 ! Use same as generator speed signal because that's how it was before
-                LocalVar%RootMOOPF(K) = NotchFilter(LocalVar%RootMOOPF(K), LocalVar%DT, &
-                                                    CntrPar%F_NotchFreqs(CntrPar%F_GenSpdNotch_Ind(n)), &
-                                                    CntrPar%F_NotchBetaNum(CntrPar%F_GenSpdNotch_Ind(n)), &
-                                                    CntrPar%F_NotchBetaDen(CntrPar%F_GenSpdNotch_Ind(n)), &
-                                                    LocalVar%FP, LocalVar%iStatus, LocalVar%restart, objInst%instNotch)
+                DO n = 1,CntrPar%F_GenSpdNotch_N
+                    LocalVar%RootMOOPF(K) = NotchFilter(LocalVar%RootMOOPF(K), LocalVar%DT, &
+                                                        CntrPar%F_NotchFreqs(CntrPar%F_GenSpdNotch_Ind(n)), &
+                                                        CntrPar%F_NotchBetaNum(CntrPar%F_GenSpdNotch_Ind(n)), &
+                                                        CntrPar%F_NotchBetaDen(CntrPar%F_GenSpdNotch_Ind(n)), &
+                                                        LocalVar%FP, LocalVar%iStatus, LocalVar%restart, objInst%instNotch)
+                END DO
             ELSE
                 LocalVar%RootMOOPF(K) = LocalVar%rootMOOP(K)
             ENDIF     

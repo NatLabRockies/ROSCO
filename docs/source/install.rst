@@ -32,9 +32,26 @@ Steps for the installation of the complete rosco toolset are:
     conda install compilers                     # unix
 
 
-    # If you intend to use ZeroMQ
+    # If you intend to use ZeroMQ (on windows, see below)
     brew install zeromq  # mac
     sudo apt install libzmq3-dev libzmq5 libczmq-dev libczmq4  # linux
+
+To use ZeroMQ on Windows, install the compilers and ZeroMQ from `MSYS2 <https://www.msys2.org/>`_ instead of the conda compilers above.
+In the MSYS2 UCRT64 terminal:
+
+.. code-block:: bash
+
+    pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-gcc-fortran mingw-w64-ucrt-x86_64-zeromq mingw-w64-ucrt-x86_64-pkgconf
+
+Then, in the Anaconda Prompt that you will use for step 2 (change ``C:\msys64`` if MSYS2 is installed elsewhere):
+
+.. code-block:: bat
+
+    set PATH=C:\msys64\ucrt64\bin;%PATH%
+    set CC=C:/msys64/ucrt64/bin/gcc.exe
+    set FC=C:/msys64/ucrt64/bin/gfortran.exe
+
+If ZeroMQ is not found, ROSCO still compiles without an error, but the controller will stop with an error when :code:`ZMQ_Mode` is greater than 0.
 
 2. Clone and Install the ROSCO toolbox with ROSCO controller
     
@@ -42,9 +59,9 @@ Steps for the installation of the complete rosco toolset are:
 
     git clone https://github.com/NREL/ROSCO.git
     cd ROSCO
-    pip install -e . --no-deps
+    pip install -e .
 
-This step creates the rosco controller binary (:code:`libdiscon.so` (Linux), :code:`libdiscon.dylib` (Mac), or :code:`libdisscon.dll` (Windows)`) in the directory :code:`ROSCO/rosco/lib` and installs the python toolbox in the conda environment in the develop mode.
+This step creates the rosco controller binary (:code:`libdiscon.so` (Linux), :code:`libdiscon.dylib` (Mac), or :code:`libdiscon.dll` (Windows)) in the directory :code:`ROSCO/rosco/lib` and installs the python toolbox in the conda environment in the develop mode.
 
 3.  If for some reason the pip-based installation does not work, the conda environment can be created using
 
@@ -127,6 +144,12 @@ on linux or:
 
 on Windows.
 
+.. note::
+
+    Wheels are also available from PyPI (:code:`pip install rosco`).
+    After v2.10.6, the macOS wheels require macOS 15 or newer on Apple Silicon; on older versions of macOS, use the conda-forge package instead.
+    Wheels released after v2.10.6 include ZeroMQ support on Windows and macOS, but not on Linux; to use ZeroMQ on Linux, install from source as described in :ref:`full_rosco`.
+
 
 .. _cmake_compile:
 
@@ -157,7 +180,7 @@ Once the CMake and the required compilers are downloaded, the following code can
     cmake .. -G "MinGW Makefiles"   # Windows only 
     make install
 
-This will generate a file called :code:`libdiscon.so` (Linux), :code:`libdiscon.dylib` (Mac), or :code:`libdisscon.dll` (Windows).
+This will generate a file called :code:`libdiscon.so` (Linux), :code:`libdiscon.dylib` (Mac), or :code:`libdiscon.dll` (Windows).
 
 
 
