@@ -1,7 +1,19 @@
 name: CI_rosco-compile
 
-# We run CI on push commits on all branches
-on: [push, pull_request]
+# One run per change: pushes to main and develop, and pull requests. A push to a
+# PR branch used to start both a push run and a pull_request run. Other branches:
+# run by hand (Actions tab -> CI_rosco-compile -> Run workflow).
+on:
+    push:
+        branches: [main, develop]
+    pull_request:
+    workflow_dispatch:
+
+# A new push to a PR cancels that PR's older run. Runs on main and develop are
+# grouped by commit, so they are never cancelled.
+concurrency:
+    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 
 # A workflow run is made up of one or more jobs that can run sequentially or in parallel
@@ -16,8 +28,13 @@ jobs:
         strategy:
             fail-fast: false #true
             matrix:
-                os: ["ubuntu-latest", "macOS-latest", "windows-latest"] #mac-13 intel, mac-14 arm
-                python-version: ["3.11", "3.12"]
+                # PRs test one Python version and leave macOS to the conda job.
+                # macOS only ever runs one Python version, since those runners are scarce.
+                os: ${{ github.event_name == 'pull_request' && fromJSON('["ubuntu-latest", "windows-latest"]') || fromJSON('["ubuntu-latest", "macOS-latest", "windows-latest"]') }}
+                python-version: ${{ github.event_name == 'pull_request' && fromJSON('["3.12"]') || fromJSON('["3.11", "3.12"]') }}
+                exclude:
+                    - os: "macOS-latest"
+                      python-version: "3.11"
 
         steps:
             - name: Setup GNU Fortran
@@ -105,8 +122,12 @@ jobs:
         strategy:
             fail-fast: false #true
             matrix:
+                # PRs test one Python version; macOS only ever runs one.
                 os: ["ubuntu-latest", "macOS-latest", "windows-latest"]
-                python-version: ["3.11", "3.12"]
+                python-version: ${{ github.event_name == 'pull_request' && fromJSON('["3.12"]') || fromJSON('["3.11", "3.12"]') }}
+                exclude:
+                    - os: "macOS-latest"
+                      python-version: "3.11"
 
         steps:
             - name: checkout repository

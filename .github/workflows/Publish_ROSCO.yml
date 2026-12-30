@@ -2,8 +2,19 @@ name: Build and upload to PyPI
 # https://github.com/pypa/cibuildwheel/blob/main/examples/github-deploy.yml
 # Best comparable example: https://github.com/pdfo/pdfo
 
-# Build on every pull request (no need for every push) and release change:
-on: [pull_request, release]
+# Build on every pull request (no need for every push) and once per published
+# release (a bare "release" trigger also fires on created/released, which
+# built every release more than once).
+on:
+  pull_request:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+# A new push to a PR cancels that PR's older run. Releases are never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build_wheels:
@@ -12,7 +23,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-15]
+        # macOS wheels: releases, manual runs, and PRs into main only.
+        os: ${{ github.event_name == 'pull_request' && github.base_ref != 'main' && fromJSON('["ubuntu-latest", "windows-latest"]') || fromJSON('["ubuntu-latest", "windows-latest", "macos-15"]') }}
 
     steps:
       - name: Set up QEMU
@@ -26,7 +38,7 @@ jobs:
         uses: fortran-lang/setup-fortran@v1
 
       # macOS runners already ship Apple clang; installing llvm via Homebrew
-      # builds from source on untiered images (e.g. macos-14) and breaks.
+      # can build from source and break.
       - name: Install compiler
         if: contains( matrix.os, 'ubuntu')
         id: install_cc
