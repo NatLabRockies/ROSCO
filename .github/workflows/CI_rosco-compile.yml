@@ -50,8 +50,14 @@ jobs:
               with:
                   compiler: clang
           
-            # Windows needs no compiler step: the build uses the MinGW gcc/gfortran
-            # preinstalled on the runner (C:/mingw64), without ZeroMQ.
+            # The compilers, CMake and Ninja are part of the image of GitHub
+            - name: Check compilers on Windows
+              if: contains( matrix.os, 'windows')
+              shell: bash
+              run: |
+                  gcc --version
+                  gfortran --version
+                  cmake --version
 
             - name: Install zeromq ubuntu
               if: contains( matrix.os, 'ubuntu')
