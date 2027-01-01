@@ -96,7 +96,7 @@ class Controller():
         self.Kp_ipc1p           = controller_params['IPC_Kp1p']
         self.Ki_ipc1p           = controller_params['IPC_Ki1p']
         self.Kp_ipc2p           = controller_params['IPC_Kp2p']
-        self.Ki_ipc2p           = controller_params['IPC_Kp2p']
+        self.Ki_ipc2p           = controller_params['IPC_Ki2p']
         self.IPC_Vramp          = controller_params['IPC_Vramp']
         self.ZMQ_UpdatePeriod   = controller_params['ZMQ_UpdatePeriod']
 
